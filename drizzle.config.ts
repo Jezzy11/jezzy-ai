@@ -1,0 +1,21 @@
+import { existsSync } from "node:fs";
+import { defineConfig } from "drizzle-kit";
+
+if (!process.env.DATABASE_URL && existsSync(".env.local")) {
+  process.loadEnvFile?.(".env.local");
+}
+
+export default defineConfig({
+  schema: "./src/lib/db/schema.ts",
+  out: "./drizzle",
+  dialect: "postgresql",
+  dbCredentials: {
+    // Prefer Neon's direct (unpooled) connection for schema migrations.
+    url:
+      process.env.DATABASE_URL_UNPOOLED ??
+      process.env.DATABASE_URL ??
+      "",
+  },
+  strict: true,
+  verbose: true,
+});
